@@ -33,8 +33,8 @@ h1 { font: 900 clamp(29px,4vw,50px)/1.1 "KaiTi","STKaiti","Microsoft YaHei",seri
 .scene::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg,#fff3d5c9,transparent 25%,transparent 75%,#e0b17024); }
 .instructions { margin: 12px auto 0; padding: 6px 8px; text-align: center; font-size: clamp(13px,1.48vw,19px); }
 .instructions span { margin-left: .65em; font-size: .85em; color: #4e4f38; }
-.scale { position: absolute; left: 27%; width: 46%; top: 29%; height: 50%; --angle: 0deg; --rise: 0px; --inset: 0px; --beam-depth: clamp(16px,3.05vw,40px); }
-.stand { position: absolute; left: 50%; top: 3%; width: 53%; height: 104%; translate: -50% 0; background: url("assets/stand.webp") center top/100% 100% no-repeat; filter: drop-shadow(0 8px 4px #52422b4d); pointer-events: none; }
+.scale { position: absolute; left: 27%; width: 46%; top: 23%; height: 37%; z-index: 1; pointer-events: none; --angle: 0deg; --rise: 0px; --inset: 0px; --beam-depth: clamp(16px,3.05vw,40px); }
+.stand { position: absolute; left: 50%; top: 3%; width: 53%; height: 132%; translate: -50% 0; background: url("assets/stand.webp") center top/100% 100% no-repeat; filter: drop-shadow(0 8px 4px #52422b4d); pointer-events: none; }
 .beam, .hanger { transition: transform .54s cubic-bezier(.2,.78,.29,1.12); }
 .beam { position: absolute; left: 6%; width: 88%; height: var(--beam-depth); top: 0; translate: 0 -43%; background: url("assets/beam.webp") center/100% 100% no-repeat; transform: rotate(var(--angle)); filter: drop-shadow(0 3px 2px #54341f55); }
 .pivot { position: absolute; z-index: 2; left: 50%; top: 0; translate: -50% -50%; width: clamp(21px,4.8vw,67px); aspect-ratio: 1; background: url("assets/hub.webp") center/contain no-repeat; filter: drop-shadow(0 2px 3px var(--shadow)); }
@@ -43,17 +43,22 @@ h1 { font: 900 clamp(29px,4vw,50px)/1.1 "KaiTi","STKaiti","Microsoft YaHei",seri
 .hanger.right { right: 9%; translate: 50% 0; transform: translate(calc(-1 * var(--inset)),var(--rise)); }
 .cords { position: absolute; inset: calc(var(--beam-depth) * .49) 0 auto; height: calc(58% - var(--beam-depth) * .49); background: linear-gradient(90deg,#63412b,#e8bb6f 48%,#9d7548 51%,#633d24); clip-path: polygon(50% 0,100% 100%,98.7% 100%,50% 2%,1.3% 100%,0 100%); pointer-events: none; }
 .drop { position: relative; }
-.place { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; border-radius: inherit; z-index: 1; }
+.place { pointer-events: auto; position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; border: 0; border-radius: inherit; z-index: 1; }
 .drop.ready { outline: 2px dashed #2f6e50; outline-offset: 5px; }
 .drop.over { outline: 3px solid #0b7951; outline-offset: 5px; filter: brightness(1.11); }
 .pan { position: absolute; top: 12%; bottom: 26%; left: 0; right: 0; border-radius: 20px 20px 38% 38%; }
 .pan::before { content: ""; position: absolute; inset: 61% -4% 0; background: url("assets/pan.webp") center/100% 100% no-repeat; filter: drop-shadow(0 6px 4px #59402455); pointer-events: none; }
-.pan-name { position: absolute; bottom: 6%; left: 50%; translate: -50%; padding: 0 7px; border-radius: 9px; background: #714726dc; color: var(--cream); font-size: clamp(10px,1vw,13px); white-space: nowrap; pointer-events: none; }
+.pan::after { content: ""; position: absolute; inset: 61% -4% 0; z-index: 3; background: url("assets/pan.webp") center/100% 100% no-repeat; clip-path: polygon(0 28%, 10% 40%, 25% 48%, 50% 52%, 75% 48%, 90% 40%, 100% 28%, 100% 100%, 0 100%); pointer-events: none; }
+.pan-name { z-index: 4; position: absolute; bottom: 6%; left: 50%; translate: -50%; padding: 0 7px; border-radius: 9px; background: #714726dc; color: var(--cream); font-size: clamp(10px,1vw,13px); white-space: nowrap; pointer-events: none; }
 .fruit-list { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: end; justify-items: center; gap: 0; position: absolute; z-index: 2; pointer-events: none; }
-.pan .fruit-list { inset: auto 6% 28%; }
+.pan .fruit-list { inset: auto 6% 22%; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.pan .fruit-list:has(.fruit:nth-child(5)) { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.pan .fruit-list:has(.fruit:nth-child(6)) { grid-template-columns: repeat(6,minmax(0,1fr)); }
+.pan .fruit-list:has(.fruit:nth-child(7)) { grid-template-columns: repeat(7,minmax(0,1fr)); }
+.pan .fruit-list:has(.fruit:nth-child(8)) .fruit:nth-child(-n+7) { translate: 0 22%; }
 .fruit {
-  display: grid;
-  place-items: end center;
+  position: relative;
+  display: block;
   width: min(100%,75px);
   aspect-ratio: 1.05;
   padding: 0;
@@ -66,29 +71,31 @@ h1 { font: 900 clamp(29px,4vw,50px)/1.1 "KaiTi","STKaiti","Microsoft YaHei",seri
   -webkit-user-select: none;
   cursor: grab;
 }
-.fruit img { display: block; width: 99%; height: 100%; max-height: 100%; min-height: 0; object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 2px #47372065); transition: transform .18s ease,filter .18s ease; }
-.fruit.peach img { width: 83%; }
-.fruit.pineapple img { width: 89%; }
+.fruit img { display: block; position: absolute; inset: auto 0 0; margin-inline: auto; width: var(--fruit-width); height: var(--fruit-height); object-fit: contain; object-position: center bottom; pointer-events: none; filter: drop-shadow(0 3px 2px #47372065); transition: transform .18s ease,filter .18s ease; }
+.fruit.watermelon { --fruit-width: 100%; --fruit-height: 98%; }
+.fruit.pineapple { --fruit-width: 76%; --fruit-height: 87%; }
+.fruit.peach { --fruit-width: 65%; --fruit-height: 62%; }
 .fruit:hover img, .fruit[aria-pressed="true"] img { transform: translateY(-5%) scale(1.08); filter: drop-shadow(0 0 6px #fff3bb) drop-shadow(0 3px 2px #47372075); }
 .ghost { position: fixed; z-index: 20; width: clamp(44px,8vw,88px); transform: translate(-50%,-57%) rotate(-10deg); pointer-events: none; }
 .dragging { opacity: .34; }
 .basket {
   position: absolute;
-  bottom: 4%;
+  bottom: 3%;
   width: 25%;
-  height: 29%;
+  height: 28%;
+  z-index: 3;
   border-radius: 29px 29px 38% 38%;
-  background: url("assets/basket.webp") center bottom/100% auto no-repeat;
+  background: url("assets/basket.webp") center bottom/100% 70% no-repeat;
   filter: drop-shadow(0 7px 4px #5737164b);
 }
 .basket-left { left: 2.5%; }
 .basket-right { right: 2.5%; }
-.basket .fruit-list { inset: auto 9% 34%; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.basket .fruit-list { inset: auto 9% 37%; grid-template-columns: repeat(4,minmax(0,1fr)); }
 .basket .fruit { aspect-ratio: 1.2; max-width: 80px; }
-.basket .fruit-list:has(.fruit:nth-child(5)):not(:has(.fruit:nth-child(7):last-child),:has(.fruit:nth-child(9))) .fruit:nth-child(-n+4) { translate: 0 23%; }
-:is(.basket,.pan) .fruit-list:has(.fruit:nth-child(9)) { grid-template-columns: repeat(5,minmax(0,1fr)); }
-.basket-rim { position: absolute; inset: 0; clip-path: inset(68% 0 0); z-index: 3; background: inherit; pointer-events: none; }
-.narrator { position: absolute; right: 2%; top: 8%; width: 18%; height: 44%; pointer-events: none; display: flex; align-items: center; flex-direction: column; }
+.basket .fruit-list:has(.fruit:nth-child(5)):not(:has(.fruit:nth-child(7):last-child),:has(.fruit:nth-child(9))) .fruit:nth-child(-n+4) { translate: 0 26%; }
+.basket .fruit-list:has(.fruit:nth-child(9)) { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.basket-rim { position: absolute; inset: 30% 0 0; clip-path: polygon(0 29%, 11% 37%, 24% 43%, 38% 47%, 50% 48%, 62% 47%, 76% 43%, 89% 37%, 100% 29%, 100% 100%, 0 100%); z-index: 3; background: inherit; background-size: 100% 100%; pointer-events: none; }
+.narrator { position: absolute; z-index: 4; right: 2%; top: 8%; width: 18%; height: 44%; pointer-events: none; display: flex; align-items: center; flex-direction: column; }
 .speech { position: relative; z-index: 2; width: max-content; max-width: 116%; text-align: center; border: 1px solid #aa7a46; border-radius: 14px; background: #fff7de; padding: 6px 10px; color: #523824; font-size: clamp(11px,1.2vw,16px); box-shadow: 0 3px 0 #90563235; }
 #gesture { color: #9c401f; }
 .puppet { display: flex; justify-content: center; height: 85%; width: 100%; transform-origin: 50% 85%; transition: transform .42s ease; }
@@ -106,21 +113,20 @@ footer { text-align: center; color: #644a31; margin-top: 9px; font-size: 14px; }
 footer span { display: inline-block; background: #a23e27; color: #fff4db; border-radius: 6px; padding: 2px 8px; margin-right: 6px; }
 @media(max-width: 900px) {
   .scene { min-height: 535px; }
-  .scale { top: 32%; left: 23%; width: 54%; height: 46%; }
+  .scale { top: 24%; left: 23%; width: 54%; height: 38%; }
   .basket { width: 31%; height: 25%; }
-  .basket .fruit-list { bottom: 33%; }
   .narrator { top: 11%; right: 3%; height: 34%; }
 }
 @media(max-width: 600px) {
   .scene { height: 550px; min-height: 0; border-radius: 15px; background-position: 9% center; }
   .instructions span { display: block; margin: 0; }
-  .scale { top: 31%; left: 17%; width: 66%; height: 44%; }
+  .scale { top: 29%; left: 17%; width: 66%; height: 34%; }
   .hanger { width: 45%; }
-  .stand { height: 93%; }
+  .stand { height: 124%; }
   .basket { width: 46%; height: 25%; bottom: 3%; }
   .basket-left { left: 2%; }
   .basket-right { right: 2%; }
-  .basket .fruit-list { bottom: 28%; inset-inline: 7%; }
+  .basket .fruit-list { inset-inline: 7%; }
   .basket .fruit { aspect-ratio: 1; }
   .pan .fruit-list { inset-inline: 0; }
   .fruit { min-width: 0; }
@@ -134,6 +140,6 @@ footer span { display: inline-block; background: #a23e27; color: #fff4db; border
 @media(prefers-reduced-motion: reduce) { *,*::before,*::after { animation: none!important; transition: none!important; } }
 .basket .fruit-list:has(.fruit:nth-child(7):last-child) { grid-template-columns: repeat(8,minmax(0,1fr)); }
 .basket .fruit-list:has(.fruit:nth-child(7):last-child) .fruit { grid-column: span 2; }
-.basket .fruit-list:has(.fruit:nth-child(7):last-child) .fruit:nth-child(-n+3) { translate: 0 26%; }
+.basket .fruit-list:has(.fruit:nth-child(7):last-child) .fruit:nth-child(-n+3) { translate: 0 32%; }
 .basket .fruit-list:has(.fruit:nth-child(7):last-child) .fruit:first-child { grid-column: 2 / span 2; }
 .basket .fruit-list:has(.fruit:nth-child(7):last-child) .fruit:nth-child(4) { grid-column: 1 / span 2; translate: none; }
