@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9edcc">
+<title>曹冲称象 · 水果天平</title>
+<link rel="stylesheet" href="style.css">
+<script src="balance.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<main class="shell">
+<header>
+  <div class="title"><span class="seal" aria-hidden="true">称</span><div><div class="chapter">曹冲称象 · 课堂实验</div><h1>水果天平</h1></div></div>
+  <div class="tools"><button id="sound" type="button" aria-pressed="true">♪ 音效开</button><button id="reset" type="button">↻ 重来</button></div>
+</header>
+<section class="scene" aria-label="水果称重实验">
+  <p class="instructions">把水果拖到秤盘上，试着让两边一样重。<span>也可以先点水果，再点秤盘。</span></p>
+  <div class="comparison" aria-live="polite" aria-atomic="true">
+    <div><small>左盘</small><strong id="leftWeight">0</strong><small>千克</small></div>
+    <span id="relation">＝</span>
+    <div><small>右盘</small><strong id="rightWeight">0</strong><small>千克</small></div>
+  </div>
+  <div class="scale" aria-label="等臂天平">
+    <div class="stand"></div><div class="base"></div>
+    <div class="beam"></div><div class="pivot"></div>
+    <div class="hanger left">
+      <div class="cords"></div>
+      <div class="pan drop" data-place="left"><button class="place" type="button" aria-label="放入左盘"></button><div class="fruit-list"></div><span class="pan-name">左盘</span></div>
+    </div>
+    <div class="hanger right">
+      <div class="cords"></div>
+      <div class="pan drop" data-place="right"><button class="place" type="button" aria-label="放入右盘"></button><div class="fruit-list"></div><span class="pan-name">右盘</span></div>
+    </div>
+  </div>
+  <div class="narrator" data-state="empty">
+    <div class="speech"><span id="gesture" aria-hidden="true">✦</span> <span id="message" role="status">先选一个水果试试！</span></div>
+    <div class="puppet" aria-hidden="true"><span class="puppet-art"><img src="assets/cao.webp" alt=""><i class="expression"></i></span></div>
+  </div>
+  <div class="basket drop basket-left" data-place="basket-left"><button class="place" type="button" aria-label="放回左边的水果篮"></button><h2>水果篮</h2><div class="fruit-list"></div></div>
+  <div class="basket drop basket-right" data-place="basket-right"><button class="place" type="button" aria-label="放回右边的水果篮"></button><h2>水果篮</h2><div class="fruit-list"></div></div>
+</section>
+<footer><span>试一试</span> 用别的水果配出和一个西瓜相同的重量。</footer>
+</main>
+</body>
+</html>
+
