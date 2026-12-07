@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f9edcc">
 <title>曹冲称象 · 水果天平</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script src="balance.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=2" defer></script>
 </head>
 <body>
 <main class="shell">
@@ -17,13 +17,8 @@
 </header>
 <section class="scene" aria-label="水果称重实验">
   <p class="instructions">把水果拖到秤盘上，试着让两边一样重。<span>也可以先点水果，再点秤盘。</span></p>
-  <div class="comparison" aria-live="polite" aria-atomic="true">
-    <div><small>左盘</small><strong id="leftWeight">0</strong><small>千克</small></div>
-    <span id="relation">＝</span>
-    <div><small>右盘</small><strong id="rightWeight">0</strong><small>千克</small></div>
-  </div>
   <div class="scale" aria-label="等臂天平">
-    <div class="stand"></div><div class="base"></div>
+    <div class="stand" aria-hidden="true"></div>
     <div class="beam"></div><div class="pivot"></div>
     <div class="hanger left">
       <div class="cords"></div>
@@ -38,11 +33,10 @@
     <div class="speech"><span id="gesture" aria-hidden="true">✦</span> <span id="message" role="status">先选一个水果试试！</span></div>
     <div class="puppet" aria-hidden="true"><span class="puppet-art"><img src="assets/cao.webp" alt=""><i class="expression"></i></span></div>
   </div>
-  <div class="basket drop basket-left" data-place="basket-left"><button class="place" type="button" aria-label="放回左边的水果篮"></button><h2>水果篮</h2><div class="fruit-list"></div></div>
-  <div class="basket drop basket-right" data-place="basket-right"><button class="place" type="button" aria-label="放回右边的水果篮"></button><h2>水果篮</h2><div class="fruit-list"></div></div>
+  <div class="basket drop basket-left" data-place="basket-left"><button class="place" type="button" aria-label="放进左边的水果篮"></button><div class="fruit-list"></div><div class="basket-rim" aria-hidden="true"></div></div>
+  <div class="basket drop basket-right" data-place="basket-right"><button class="place" type="button" aria-label="放进右边的水果篮"></button><div class="fruit-list"></div><div class="basket-rim" aria-hidden="true"></div></div>
 </section>
 <footer><span>试一试</span> 用别的水果配出和一个西瓜相同的重量。</footer>
 </main>
 </body>
 </html>
-

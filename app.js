@@ -3,12 +3,9 @@
 const places = [...document.querySelectorAll('.drop')];
 const scale = document.querySelector('.scale');
 const narrator = document.querySelector('.narrator');
-const relation = document.querySelector('#relation');
 const message = document.querySelector('#message');
 const gesture = document.querySelector('#gesture');
 const sound = document.querySelector('#sound');
-const leftWeight = document.querySelector('#leftWeight');
-const rightWeight = document.querySelector('#rightWeight');
 const instructions = {
   empty: ['✦', '先选一个水果试试！'],
   left: ['↙', '左盘更重，沉下去了。'],
@@ -16,50 +13,50 @@ const instructions = {
   even: ['★', '一样重！天平平衡啦。'],
 };
 
-const fruits = [
-  ['西瓜', 'watermelon', 8, 'basket-left'],
-  ['菠萝', 'pineapple', 4, 'basket-left'],
-  ['菠萝', 'pineapple', 4, 'basket-left'],
-  ...Array.from({ length: 4 }, () => ['桃子', 'peach', 2, 'basket-right']),
-].map(([name, image, weight, home], index) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'fruit';
-  button.setAttribute('aria-label', name + '，' + weight + '千克');
-  button.setAttribute('aria-pressed', 'false');
-  button.innerHTML = '<img alt="" draggable="false" src="assets/' + image + '.webp"><span>' + name + '</span><b>' + weight + ' 千克</b>';
-  return { index, weight, home, place: home, button };
-});
+const fruitTypes = [
+  ['西瓜', 'watermelon.webp', 8],
+  ['菠萝', 'pineapple.webp', 4],
+  ['菠萝', 'pineapple-2.webp', 4],
+  ['桃子', 'peach.webp', 2],
+  ['桃子', 'peach-2.webp', 2],
+  ['桃子', 'peach-3.webp', 2],
+  ['桃子', 'peach-4.webp', 2],
+];
+const fruits = ['basket-left', 'basket-right'].flatMap(home =>
+  fruitTypes.map(([name, image, weight]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'fruit ' + image.split(/[.-]/)[0];
+    button.setAttribute('aria-label', name);
+    button.setAttribute('aria-pressed', 'false');
+    button.innerHTML = '<img alt="" draggable="false" src="assets/' + image + '">';
+    return { weight, home, place: home, button };
+  })
+);
+
+const audioClips = new Map([
+  ['lift', 'lift.mp3'],
+  ['land', 'land.mp3'],
+  ['heavy', 'land-heavy.mp3'],
+  ['return', 'return.mp3'],
+  ['even', 'balanced.mp3'],
+].map(([key, asset]) => {
+  const clip = new Audio('assets/' + asset);
+  clip.preload = 'auto';
+  clip.volume = key === 'lift' ? .46 : .67;
+  return [key, clip];
+}));
 
 let selected = null;
 let drag = null;
 let muted = false;
-let audio;
 let current = reading(0, 0);
 
-function play(notes) {
+function play(key) {
   if (muted) return;
-  const Audio = window.AudioContext || window.webkitAudioContext;
-  if (!Audio) return;
-  try {
-    audio ||= new Audio();
-    if (audio.state === 'suspended') audio.resume().catch(() => {});
-    notes.forEach((frequency, index) => {
-      const voice = audio.createOscillator();
-      const volume = audio.createGain();
-      const start = audio.currentTime + index * .105;
-      voice.type = 'sine';
-      voice.frequency.value = frequency;
-      volume.gain.setValueAtTime(.001, start);
-      volume.gain.exponentialRampToValueAtTime(.19, start + .018);
-      volume.gain.exponentialRampToValueAtTime(.001, start + .19);
-      voice.connect(volume).connect(audio.destination);
-      voice.start(start);
-      voice.stop(start + .2);
-    });
-  } catch {
-    // The interaction still works when browser audio is unavailable.
-  }
+  const clip = audioClips.get(key);
+  clip.currentTime = 0;
+  clip.play().catch(() => {});
 }
 
 function select(fruit) {
@@ -70,7 +67,7 @@ function select(fruit) {
 
 function setAngle() {
   const radians = current.angle * Math.PI / 180;
-  const halfBeam = scale.clientWidth * .43;
+  const halfBeam = scale.clientWidth * .41;
   scale.style.setProperty('--angle', current.angle + 'deg');
   scale.style.setProperty('--rise', halfBeam * Math.sin(radians) + 'px');
   scale.style.setProperty('--inset', halfBeam * (1 - Math.cos(radians)) + 'px');
@@ -86,9 +83,6 @@ function render() {
     if (fruit.button.parentElement !== list) list.append(fruit.button);
   }
   current = reading(left, right);
-  leftWeight.textContent = left;
-  rightWeight.textContent = right;
-  relation.textContent = left > right ? '＞' : left < right ? '＜' : '＝';
   narrator.dataset.state = current.state;
   [gesture.textContent, message.textContent] = instructions[current.state];
   setAngle();
@@ -100,7 +94,8 @@ function move(fruit, destination, keyboard = false) {
   if (changed) {
     fruit.place = destination;
     render();
-    play(current.state === 'even' ? [523, 659, 784] : [destination.startsWith('basket') ? 392 : 494]);
+    play(destination.startsWith('basket') ? 'return' : fruit.weight === 8 ? 'heavy' : 'land');
+    if (current.state === 'even') play('even');
   }
   if (keyboard) fruit.button.focus();
 }
@@ -120,6 +115,7 @@ function follow(event) {
     document.body.append(drag.ghost);
     drag.fruit.button.classList.add('dragging');
     select(drag.fruit);
+    play('lift');
   }
   drag.ghost.style.left = event.clientX + 'px';
   drag.ghost.style.top = event.clientY + 'px';
@@ -154,14 +150,14 @@ for (const fruit of fruits) {
     endDrag(event, true);
     if (dragged) return;
     select(selected === fruit ? null : fruit);
-    if (selected) play([660]);
+    if (selected) play('lift');
   });
   button.addEventListener('pointercancel', event => endDrag(event, false));
   button.addEventListener('lostpointercapture', event => endDrag(event, false));
   button.addEventListener('click', event => {
     if (event.detail === 0) {
       select(selected === fruit ? null : fruit);
-      if (selected) play([660]);
+      if (selected) play('lift');
     }
   });
 }
@@ -177,7 +173,8 @@ sound.addEventListener('click', () => {
   muted = !muted;
   sound.setAttribute('aria-pressed', String(!muted));
   sound.textContent = muted ? '♪ 音效关' : '♪ 音效开';
-  if (!muted) play([587]);
+  if (muted) audioClips.forEach(clip => clip.pause());
+  else play('lift');
 });
 
 document.querySelector('#reset').addEventListener('click', () => {
@@ -185,7 +182,7 @@ document.querySelector('#reset').addEventListener('click', () => {
   select(null);
   fruits.forEach(fruit => { fruit.place = fruit.home; });
   render();
-  play([440, 349]);
+  play('return');
 });
 
 window.addEventListener('blur', () => endDrag(null, false));
